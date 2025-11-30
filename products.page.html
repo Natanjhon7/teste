@@ -1,0 +1,143 @@
+<!-- src/app/pages/products/products.page.html - VERSÃO CORRIGIDA -->
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Produtos</ion-title>
+    
+    <!-- Botão de Adicionar Produto (apenas para admin) -->
+    <ion-buttons slot="end" *ngIf="showAdminActions">
+      <ion-button (click)="onAddProduct()">
+        <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>🍻 Cardápio</ion-title>
+    
+    <ion-buttons slot="end">
+      <!-- Botão Carrinho -->
+      <ion-button (click)="goToCart()">
+        <ion-icon name="cart" slot="icon-only"></ion-icon>
+        <ion-badge *ngIf="cartService.getCartItemCount() > 0" color="danger">
+          {{ cartService.getCartItemCount() }}
+        </ion-badge>
+      </ion-button>
+      
+      <!-- Botão Sair -->
+      <ion-button (click)="logout()">
+        <ion-icon name="log-out" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+  <!-- Filtros -->
+  <ion-toolbar>
+    <ion-segment (ionChange)="filterProducts($event)" [value]="currentFilter">
+      <ion-segment-button value="all">
+        <ion-label>Todos</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="cerveja">
+        <ion-label>Cervejas</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="bebida">
+        <ion-label>Bebidas</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-container">
+    <ion-spinner></ion-spinner>
+    <p>Carregando produtos...</p>
+  </div>
+
+  <!-- Lista de Produtos COM AÇÕES ADMIN -->
+  <div *ngIf="!isLoading && filteredProducts.length > 0" class="product-list-container">
+    
+    <!-- LISTA MANUAL - SEM COMPONENTE SEPARADO -->
+    <div class="product-list">
+      <div class="product-card" *ngFor="let product of filteredProducts">
+        
+        <div class="product-main">
+          <!-- Imagem do produto -->
+          <div class="product-image">
+            <img [src]="product.image" [alt]="product.name" />
+          </div>
+          
+          <!-- Informações do produto -->
+          <div class="product-info">
+            <h3 class="product-name">{{ product.name }}</h3>
+            <p class="product-description">{{ product.description }}</p>
+            
+            <div class="product-details">
+              <span class="price">R$ {{ product.price.toFixed(2) }}</span>
+              <span class="stock" [class.low-stock]="product.stock < 10">
+                Estoque: {{ product.stock }}
+              </span>
+              <span *ngIf="product.volume" class="volume">{{ product.volume }}</span>
+              <span *ngIf="product.alcoholContent" class="alcohol">
+                Álcool: {{ product.alcoholContent }}%
+              </span>
+            </div>
+          </div>
+          
+          <!-- Botão Adicionar ao Carrinho -->
+          <div class="product-actions-cart">
+            <ion-button 
+              fill="solid" 
+              color="primary" 
+              size="small"
+              [disabled]="!product.available"
+              (click)="addToCart(product)">
+              <ion-icon name="cart-outline" slot="start"></ion-icon>
+              Add
+            </ion-button>
+          </div>
+        </div>
+        
+        <!-- AÇÕES ADMIN (Editar/Excluir) -->
+        <div class="admin-actions" *ngIf="showAdminActions">
+          <ion-button 
+            fill="outline" 
+            color="warning" 
+            size="small"
+            (click)="onEditProduct(product)">
+            <ion-icon name="create-outline" slot="start"></ion-icon>
+            Editar
+          </ion-button>
+          
+          <ion-button 
+            fill="outline" 
+            color="danger" 
+            size="small"
+            (click)="onDeleteProduct(product)">
+            <ion-icon name="trash-outline" slot="start"></ion-icon>
+            Excluir
+          </ion-button>
+        </div>
+        
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Mensagem de lista vazia -->
+  <div *ngIf="!isLoading && filteredProducts.length === 0" class="empty-state">
+    <ion-icon name="beer-outline" class="empty-icon"></ion-icon>
+    <h3>Nenhum produto encontrado</h3>
+    <p>Tente alterar o filtro ou recarregar a página</p>
+    <ion-button (click)="loadProducts()" fill="outline">
+      <ion-icon slot="start" name="refresh-outline"></ion-icon>
+      Recarregar
+    </ion-button>
+  </div>
+
+  <!-- Pull to Refresh -->
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+</ion-content>
